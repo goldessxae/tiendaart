@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arte Personalizado - Ilustraciones y Diseño</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hover-scale {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .hover-scale:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+        
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .cart-count {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .price-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);
+            border: 2px solid transparent;
+            background-clip: padding-box;
+            position: relative;
+        }
+        
+        .price-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: inherit;
+            padding: 2px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+            z-index: -1;
+        }
+        
+        .service-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .modal {
+            backdrop-filter: blur(10px);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .portfolio-item {
+            overflow: hidden;
+            border-radius: 15px;
+            position: relative;
+        }
+        
+        .portfolio-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(102, 126, 234, 0.8), rgba(118, 75, 162, 0.8));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 1;
+        }
+        
+        .portfolio-item:hover::before {
+            opacity: 1;
+        }
+        
+        .portfolio-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .portfolio-item:hover .portfolio-overlay {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="gradient-bg text-white shadow-lg fixed w-full z-50">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex justify-between items-center">
+                <div class="text-2xl font-bold gradient-text">ArtStudio</div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#inicio" class="hover:text-yellow-300 transition-colors">Inicio</a>
+                    <a href="#ilustraciones" class="hover:text-yellow-300 transition-colors">Ilustraciones</a>
+                    <a href="#diseno" class="hover:text-yellow-300 transition-colors">Diseño Gráfico</a>
+                    <a href="#fondos" class="hover:text-yellow-300 transition-colors">Fondos de Pantalla</a>
+                    <a href="#contacto" class="hover:text-yellow-300 transition-colors">Contacto</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="toggleCart()" class="relative hover:text-yellow-300 transition-colors">
+                        <i class="fas fa-shopping-cart text-xl"></i>
+                        <span id="cart-count" class="cart-count absolute -top-2 -right-2 text-xs px-2 py-1 rounded-full text-white hidden">0</span>
+                    </button>
+                    <button class="md:hidden" onclick="toggleMobileMenu()">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden gradient-bg text-white fixed w-full z-40 mt-16">
+        <div class="container mx-auto px-6 py-4">
+            <a href="#inicio" class="block py-2 hover:text-yellow-300">Inicio</a>
+            <a href="#ilustraciones" class="block py-2 hover:text-yellow-300">Ilustraciones</a>
+            <a href="#diseno" class="block py-2 hover:text-yellow-300">Diseño Gráfico</a>
+            <a href="#fondos" class="block py-2 hover:text-yellow-300">Fondos de Pantalla</a>
+            <a href="#contacto" class="block py-2 hover:text-yellow-300">Contacto</a>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="inicio" class="gradient-bg text-white min-h-screen flex items-center">
+        <div class="container mx-auto px-6 pt-20">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div class="fade-in">
+                    <h1 class="text-5xl md:text-7xl font-bold mb-6">Arte Digital<br><span class="text-yellow-300">Personalizado</span></h1>
+                    <p class="text-xl mb-8 opacity-90">Ilustraciones únicas, diseño gráfico profesional y fondos de pantalla personalizados. Convierte tus ideas en arte digital extraordinario.</p>
+                    <div class="space-x-4">
+                        <button onclick="scrollToSection('ilustraciones')" class="bg-yellow-400 text-purple-900 px-8 py-4 rounded-full font-semibold hover:bg-yellow-300 transition-all hover-scale">
+                            Ver Portfolio
+                        </button>
+                        <button onclick="scrollToSection('contacto')" class="border-2 border-white px-8 py-4 rounded-full font-semibold hover:bg-white hover:text-purple-900 transition-all">
+                            Contactar
+                        </button>
+                    </div>
+                </div>
+                <div class="floating">
+                    <img src="https://i.imgur.com/gMkQdlR.jpeg" alt="Artista digital trabajando en una ilustración colorida de retrato personalizado con tableta gráfica y colores vibrantes" class="rounded-2xl shadow-2xl" />
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Ilustraciones Section -->
+    <section id="ilustraciones" class="py-20 bg-white">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 fade-in">
+                <h2 class="text-4xl md:text-5xl font-bold gradient-text mb-6">Ilustraciones Personalizadas</h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">Creo ilustraciones únicas basadas en fotografías, capturando tu esencia con mi estilo artístico distintivo.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8 mb-16">
+                <div class="price-card rounded-2xl p-8 text-center hover-scale fade-in">
+                    <div class="w-20 h-20 gradient-bg rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-user text-2xl text-white"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Retrato Medio Cuerpo</h3>
+                    <p class="text-gray-600 mb-6">Ilustración digital personalizada desde la cintura hacia arriba</p>
+                    <div class="text-3xl font-bold gradient-text mb-6">€60</div>
+                    <button onclick="addToCart('ilustración-medio', 60)" class="btn-primary w-full py-3 rounded-full text-white font-semibold">
+                        Añadir al Carrito
+                    </button>
+                </div>
+
+                <div class="price-card rounded-2xl p-8 text-center hover-scale fade-in">
+                    <div class="w-20 h-20 gradient-bg rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-male text-2xl text-white"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Retrato Cuerpo Entero</h3>
+                    <p class="text-gray-600 mb-6">Ilustración digital completa de cuerpo entero</p>
+                    <div class="text-3xl font-bold gradient-text mb-6">€70</div>
+                    <button onclick="addToCart('ilustración-completo', 70)" class="btn-primary w-full py-3 rounded-full text-white font-semibold">
+                        Añadir al Carrito
+                    </button>
+                </div>
+
+                <div class="price-card rounded-2xl p-8 text-center hover-scale fade-in">
+                    <div class="w-20 h-20 gradient-bg rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-portrait text-2xl text-white"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Retrato Artístico</h3>
+                    <p class="text-gray-600 mb-6">Retratos</p>
+                    <div class="text-3xl font-bold gradient-text mb-6">€90</div>
+                    <button onclick="addToCart('retrato-artistico', 90)" class="btn-primary w-full py-3 rounded-full text-white font-semibold">
+                        Añadir al Carrito
+                    </button>
+                </div>
+            </div>
+
+            <!-- Portfolio Gallery -->
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="portfolio-item hover-scale fade-in">
+                    <img src="https://i.imgur.com/ktQITj1.png" alt="Ilustración digital colorida de una mujer joven con cabello morado y estilo anime, sonriendo con fondo de ciudad nocturna" class="w-full h-80 object-cover" />
+                    <div class="portfolio-overlay text-white text-center">
+                        <h4 class="text-xl font-bold mb-2">Estilo propio</h4>
+                        <p class="text-sm">Ilustración personalizada basada en tus intereses</p>
+                    </div>
+                </div>
+                <div class="portfolio-item hover-scale fade-in">
+                    <img src="https://i.imgur.com/0gxXj0w.png" alt="Retrato digital realista de un hombre con barba en estilo pintura al óleo con colores cálidos y lighting dramático" class="w-full h-80 object-cover" />
+                    <div class="portfolio-overlay text-white text-center">
+                        <h4 class="text-xl font-bold mb-2">Estilo Realista</h4>
+                        <p class="text-sm">Retrato profesional</p>
+                    </div>
+                </div>
+                <div class="portfolio-item hover-scale fade-in">
+                    <img src="https://i.imgur.com/riAf6Cg.jpeg" alt="Ilustración artística de pareja en estilo cartoon con colores vibrantes y fondo abstracto geométrico" class="w-full h-80 object-cover" />
+                    <div class="portfolio-overlay text-white text-center">
+                        <h4 class="text-xl font-bold mb-2">Estilo propio</h4>
+                        <p class="text-sm">Ilustración persona a mi estilo propio</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diseño Gráfico Section -->
+    <section id="diseno" class="py-20 gradient-bg text-white">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 fade-in">
+                <h2 class="text-4xl md:text-5xl font-bold mb-6">Diseño Gráfico Profesional</h2>
+                <p class="text-xl opacity-90 max-w-3xl mx-auto">Además de ilustradora, soy diseñadora gráfica especializada en crear contenido visual impactante para tu marca.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="service-card rounded-2xl p-6 text-center hover-scale fade-in">
+                    <div class="w-16 h-16 bg-yellow-400 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-globe text-2xl text-purple-900"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Páginas Web</h3>
+                    <p class="text-sm opacity-80">Diseño y desarrollo de sitios web modernos y responsivos</p>
+                </div>
+
+                <div class="service-card rounded-2xl p-6 text-center hover-scale fade-in">
+                    <div class="w-16 h-16 bg-yellow-400 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-camera text-2xl text-purple-900"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Fotos para Redes</h3>
+                    <p class="text-sm opacity-80">Diseños optimizados para Instagram, Facebook y más</p>
+                </div>
+
+                <div class="service-card rounded-2xl p-6 text-center hover-scale fade-in">
+                    <div class="w-16 h-16 bg-yellow-400 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-shopping-bag text-2xl text-purple-900"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Fotos de Ventas</h3>
+                    <p class="text-sm opacity-80">Imágenes de producto profesionales para e-commerce</p>
+                </div>
+
+                <div class="service-card rounded-2xl p-6 text-center hover-scale fade-in">
+                    <div class="w-16 h-16 bg-yellow-400 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-palette text-2xl text-purple-900"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Branding</h3>
+                    <p class="text-sm opacity-80">Logos, tarjetas de visita y identidad corporativa</p>
+                </div>
+            </div>
+
+            <div class="text-center mt-12 fade-in">
+                <button onclick="openContactModal()" class="bg-yellow-400 text-purple-900 px-8 py-4 rounded-full font-semibold hover:bg-yellow-300 transition-all hover-scale">
+                    Solicitar Cotización
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Fondos de Pantalla Section -->
+    <section id="fondos" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 fade-in">
+                <h2 class="text-4xl md:text-5xl font-bold gradient-text mb-6">Fondos de Pantalla Personalizados</h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">Crea fondos de pantalla únicos para tus dispositivos con dos opciones increíbles.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-12 items-center mb-16">
+                <div class="fade-in">
+                    <div class="bg-white rounded-2xl p-8 shadow-lg hover-scale">
+                        <div class="w-16 h-16 gradient-bg rounded-full flex items-center justify-center mb-6">
+                            <i class="fas fa-images text-2xl text-white"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4">Basado en tus Fotos</h3>
+                        <p class="text-gray-600 mb-6">Envíame tus fotos favoritas y las transformo en fondos de pantalla únicos con mi estilo artístico.</p>
+                        <div class="text-2xl font-bold gradient-text mb-4">€10</div>
+                        <button onclick="addToCart('fondo-foto', 10)" class="btn-primary w-full py-3 rounded-full text-white font-semibold">
+                            Añadir al Carrito
+                        </button>
+                    </div>
+                </div>
+
+                <div class="fade-in">
+                    <div class="bg-white rounded-2xl p-8 shadow-lg hover-scale">
+                        <div class="w-16 h-16 gradient-bg rounded-full flex items-center justify-center mb-6">
+                            <i class="fas fa-paint-brush text-2xl text-white"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-4">Ilustraciones Originales</h3>
+                        <p class="text-gray-600 mb-6">Fondos completamente originales creados desde cero basados en tus ideas y preferencias.</p>
+                        <div class="text-2xl font-bold gradient-text mb-4">€35</div>
+                        <button onclick="addToCart('fondo-original', 35)" class="btn-primary w-full py-3 rounded-full text-white font-semibold">
+                            Añadir al Carrito
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wallpaper Examples -->
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="portfolio-item hover-scale fade-in">
+                    <img src="https://i.imgur.com/MqmxKYG.jpeg" alt="Fondo de pantalla móvil con paisaje digital futurista en tonos púrpura y azul con montañas y cielo estrellado" class="w-full h-96 object-cover" />
+                    <div class="portfolio-overlay text-white text-center">
+                        <h4 class="text-xl font-bold mb-2">collage fotos</h4>
+                        <p class="text-sm">1080x1920 px</p>
+                    </div>
+                </div>
+                <div class="portfolio-item hover-scale fade-in">
+                    <img src="https://i.imgur.com/m1ul3Ic.png" alt="Fondo de pantalla abstracto con formas geométricas en gradientes de rosa y naranja con efectos de luz" class="w-full h-96 object-cover" />
+                    <div class="portfolio-overlay text-white text-center">
+                        <h4 class="text-xl font-bold mb-2"> digital</h4>
+                        <p class="text-sm">1080x1920 px</p>
+                    </div>
+                </div>
+                <div class="portfolio-item hover-scale fade-in">
+                    <img src="https://i.imgur.com/c8QChmq.jpeg" alt="Fondo de pantalla minimalista con silueta de ciudad en tonos pasteles y cielo degradado al atardecer" class="w-full h-96 object-cover" />
+                    <div class="portfolio-overlay text-white text-center">
+                        <h4 class="text-xl font-bold mb-2">ilustración basada en tus intereses</h4>
+                        <p class="text-sm">1080x1920 px</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contacto" class="py-20 gradient-bg text-white">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 fade-in">
+                <h2 class="text-4xl md:text-5xl font-bold mb-6">¿Listo para crear algo increíble?</h2>
+                <p class="text-xl opacity-90 max-w-3xl mx-auto">Contáctame para realizar tu pedido o solicitar información sobre mis servicios.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-12 max-w-4xl mx-auto">
+                <div class="fade-in">
+                    <h3 class="text-2xl font-bold mb-6">Opciones de Pedido</h3>
+                    <div class="space-y-6">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-12 h-12 bg-yellow-400 rounded-full flex items-center justify-center">
+                                <i class="fab fa-instagram text-xl text-purple-900"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold">Instagram DM</h4>
+                                <p class="opacity-80">Para pedidos rápidos y consultas</p>
+                                <a href="#" class="text-yellow-400 hover:text-yellow-300">@goldessxae</a>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <div class="w-12 h-12 bg-yellow-400 rounded-full flex items-center justify-center">
+                                <i class="fas fa-envelope text-xl text-purple-900"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold">Email Profesional</h4>
+                                <p class="opacity-80">Para proyectos empresariales</p>
+                                <a href="goldessxae@gmail.com" class="text-yellow-400 hover:text-yellow-300">goldessxae@gmail.com</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="fade-in">
+                    <form class="space-y-6">
+                        <div>
+                            <input type="text" placeholder="Tu nombre" class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-yellow-400">
+                        </div>
+                        <div>
+                            <input type="email" placeholder="Tu email" class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-yellow-400">
+                        </div>
+                        <div>
+                            <textarea placeholder="Describe tu proyecto" rows="4" class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-yellow-400"></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-yellow-400 text-purple-900 py-3 rounded-lg font-semibold hover:bg-yellow-300 transition-all">
+                            Enviar Mensaje
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cart Modal -->
+    <div id="cart-modal" class="fixed inset-0 bg-black/50 modal hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full max-h-96 overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold">Carrito de Compras</h3>
+                <button onclick="toggleCart()" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div id="cart-items" class="space-y-4 mb-6">
+                <!-- Cart items will be populated here -->
+            </div>
+            <div class="border-t pt-4">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="font-bold text-lg">Total:</span>
+                    <span id="cart-total" class="font-bold text-xl gradient-text">€0</span>
+                </div>
+                <div class="space-y-3">
+                    <a href="#" class="block w-full bg-pink-500 text-white py-3 rounded-lg text-center font-semibold hover:bg-pink-600 transition-colors">
+                        <i class="fab fa-instagram mr-2"></i>Pedir por Instagram
+                    </a>
+                    <a href="goldessxae@gmail.com k w-full btn-primary text-white py-3 rounded-lg text-center font-semibold">
+                        <i class="fas fa-envelope mr-2"></i>Pedir por Email
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Modal -->
+    <div id="contact-modal" class="fixed inset-0 bg-black/50 modal hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold">Solicitar Cotización</h3>
+                <button onclick="closeContactModal()" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form class="space-y-4">
+                <input type="text" placeholder="Tu nombre" class="w-full px-4 py-3 rounded-lg border focus:outline-none focus:ring-2 focus:ring-purple-400">
+                <input type="email" placeholder="Tu email" class="w-full px-4 py-3 rounded-lg border focus:outline-none focus:ring-2 focus:ring-purple-400">
+                <select class="w-full px-4 py-3 rounded-lg border focus:outline-none focus:ring-2 focus:ring-purple-400">
+                    <option>Selecciona un servicio</option>
+                    <option>Página Web</option>
+                    <option>Fotos para Redes</option>
+                    <option>Fotos de Ventas</option>
+                    <option>Branding</option>
+                </select>
+                <textarea placeholder="Describe tu proyecto" rows="4" class="w-full px-4 py-3 rounded-lg border focus:outline-none focus:ring-2 focus:ring-purple-400"></textarea>
+                <button type="submit" class="w-full btn-primary text-white py-3 rounded-lg font-semibold">
+                    Enviar Solicitud
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Cart functionality
+        let cart = [];
+        let cartTotal = 0;
+
+        function addToCart(item, price) {
+            const itemNames = {
+                'retrato-medio': 'Retrato Medio Cuerpo',
+                'retrato-completo': 'Retrato Cuerpo Entero',
+                'retrato-artistico': 'Retrato Artístico',
+                'fondo-foto': 'Fondo basado en Foto',
+                'fondo-original': 'Fondo Original'
+            };
+
+            cart.push({
+                id: item,
+                name: itemNames[item],
+                price: price
+            });
+
+            updateCartDisplay();
+            showCartAnimation();
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartDisplay();
+        }
+
+        function updateCartDisplay() {
+            const cartItems = document.getElementById('cart-items');
+            const cartCount = document.getElementById('cart-count');
+            const cartTotalElement = document.getElementById('cart-total');
+
+            cartItems.innerHTML = '';
+            cartTotal = 0;
+
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p class="text-gray-500 text-center">Tu carrito está vacío</p>';
+                cartCount.classList.add('hidden');
+            } else {
+                cartCount.classList.remove('hidden');
+                cartCount.textContent = cart.length;
+
+                cart.forEach((item, index) => {
+                    cartTotal += item.price;
+                    cartItems.innerHTML += `
+                        <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                            <div>
+                                <h4 class="font-semibold">${item.name}</h4>
+                                <p class="text-sm text-gray-600">€${item.price}</p>
+                            </div>
+                            <button onclick="removeFromCart(${index})" class="text-red-500 hover:text-red-700">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                });
+            }
+
+            cartTotalElement.textContent = `€${cartTotal}`;
+        }
+
+        function toggleCart() {
+            const modal = document.getElementById('cart-modal');
+            modal.classList.toggle('hidden');
+        }
+
+        function showCartAnimation() {
+            const cartIcon = document.getElementById('cart-count');
+            cartIcon.style.animation = 'none';
+            setTimeout(() => {
+                cartIcon.style.animation = 'pulse 2s infinite';
+            }, 10);
+        }
+
+        // Modal functionality
+        function openContactModal() {
+            document.getElementById('contact-modal').classList.remove('hidden');
+        }
+
+        function closeContactModal() {
+            document.getElementById('contact-modal').classList.add('hidden');
+        }
+
+        // Mobile menu
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        // Smooth scrolling
+        function scrollToSection(sectionId) {
+            document.getElementById(sectionId).scrollIntoView({
+                behavior: 'smooth'
+            });
+        }
+
+        // Scroll animations
+        function handleScrollAnimations() {
+            const elements = document.querySelectorAll('.fade-in');
+            
+            elements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+                
+                if (elementTop < window.innerHeight - elementVisible) {
+                    element.classList.add('visible');
+                }
+            });
+        }
+
+        // Event listeners
+        window.addEventListener('scroll', handleScrollAnimations);
+        window.addEventListener('load', handleScrollAnimations);
+
+        // Close modals when clicking outside
+        document.addEventListener('click', function(event) {
+            const cartModal = document.getElementById('cart-modal');
+            const contactModal = document.getElementById('contact-modal');
+            
+            if (event.target === cartModal) {
+                cartModal.classList.add('hidden');
+            }
+            
+            if (event.target === contactModal) {
+                contactModal.classList.add('hidden');
+            }
+        });
+
+        // Smooth scroll for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
